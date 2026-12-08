@@ -118,7 +118,7 @@
     const overlay = document.querySelector('[data-gb-zakazy-okno="1"]');
     if (!overlay) return;
     const strong = Array.from(overlay.querySelectorAll('strong')).find(el =>
-      /\b(?:Luksemburg|Luxembourg)\b/i.test(el.textContent || '')
+      el.dataset.gbCountryCode==='LU'
     );
     if (!strong) return;
     const container = strong.parentElement;

@@ -9,7 +9,7 @@
     const tytul = [...document.querySelectorAll(
       'h2,h3,h4,h5,div,span,strong,b,p'
     )].filter(el =>
-      /Aktualizacja zakazów jazdy/i.test(el.textContent || '') &&
+      /Aktualizacja zakazów jazdy/i.test(window.gbAutoUi?.original(el)||el.textContent||'') &&
       (el.textContent || '').trim().length < 65
     ).sort((a,b) =>
       a.textContent.length - b.textContent.length

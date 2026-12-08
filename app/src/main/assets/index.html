@@ -1200,18 +1200,18 @@ function gbRenderHourlySettings(el){
 }
 function saveSettings(){let keys=settingsPage==='daily'?['rate','vacationRate']:['kmRate','kmVacationRate'];for(let k of keys){let value=$(k).value;if(!valid(value))return $('settingsErr').textContent='Wpisz poprawną stawkę.';state[k]=value}if(settingsPage==='daily')state.mode=document.querySelector('input[name=mode]:checked').value;persist();settingsPage='closed';renderSettings();render()}
 const labels={hourly:'Praca godzinowa',same:'Wyjazd i powrót tego samego dnia',start:'Wyjazd w trasę',trip:'W trasie',end:'Powrót do domu',home:'Pobyt w domu',vacation:'Urlop płatny',other:'Inne czynności'};function renderReport(p){let rows='';for(let d=1;d<=daysInMonth;d++){let v=get(d);if(v.kind==='empty')continue;let detail=v.kind==='other'?(
- 'Godziny: '+gbOtherEscape(v.otherFrom||'')+'–'+gbOtherEscape(v.otherTo||'')+
- (String(v.otherPay??'').trim()!==''?' | Kwota ustalona':' | Według dniówki')+
- (v.otherNote?' | '+gbOtherEscape(v.otherNote):'')
-):v.kind==='vacation'?`Urlop: ${fmt(num(v.vacAmount)||0)} zł`:v.kind==='same'?([
- gbKmOn()&&valid(v.readingStart)&&valid(v.readingEnd)?'Licznik: '+gbOtherEscape(v.readingStart)+' – '+gbOtherEscape(v.readingEnd)+' km':'',
- gbDailyOn()&&v.sameFrom&&v.sameTo?'Godziny: '+gbOtherEscape(v.sameFrom)+' – '+gbOtherEscape(v.sameTo):'',
- gbKmOn()&&p[d]?'Przebieg: '+p[d].km+' km':''
+ '<span>Godziny</span>: '+gbOtherEscape(v.otherFrom||'')+'–'+gbOtherEscape(v.otherTo||'')+
+ (String(v.otherPay??'').trim()!==''?' | <span>Kwota ustalona</span>':' | <span>Według dniówki</span>')+
+ (v.otherNote?' | <span data-gb-i18n-skip>'+gbOtherEscape(v.otherNote)+'</span>':'')
+):v.kind==='vacation'?`<span>Urlop</span>: ${fmt(num(v.vacAmount)||0)} zł`:v.kind==='same'?([
+ gbKmOn()&&valid(v.readingStart)&&valid(v.readingEnd)?'<span>Licznik</span>: '+gbOtherEscape(v.readingStart)+' – '+gbOtherEscape(v.readingEnd)+' km':'',
+ gbDailyOn()&&v.sameFrom&&v.sameTo?'<span>Godziny</span>: '+gbOtherEscape(v.sameFrom)+' – '+gbOtherEscape(v.sameTo):'',
+ gbKmOn()&&p[d]?'<span>Przebieg</span>: '+p[d].km+' km':''
 ].filter(Boolean).join(' | ')):([
- gbDailyOn()&&v.time&&['start','end'].includes(v.kind)?`Godzina: ${gbOtherEscape(v.time)}`:'',
- gbKmOn()&&valid(v.reading)?`Licznik: ${gbOtherEscape(v.reading)} km`:'',
- gbKmOn()&&p[d]?`Przebieg: ${p[d].km.toLocaleString('pl-PL',{maximumFractionDigits:3})} km`:''
-].filter(Boolean).join(' | '));if(gbHourlyMinutes(v)>0){detail+=(detail?' | ':'')+'Praca godzinowa: '+gbOtherEscape(v.hourlyFrom)+' – '+gbOtherEscape(v.hourlyTo)+' ('+Math.floor(gbHourlyMinutes(v)/60)+' h '+String(gbHourlyMinutes(v)%60).padStart(2,'0')+' min)'}rows+=`<tr><td>${d}.${String(month+1).padStart(2,"0")}.${year}</td><td>${labels[v.kind]}</td><td>${detail}</td><td>${fmt(earning(d,p))} zł</td></tr>`}$('report').innerHTML=`<h3>Zestawienie miesięczne — ${gbSystemsLabel()}</h3><table><thead><tr><th>Data</th><th>Oznaczenie</th><th>Szczegóły</th><th>Kwota</th></tr></thead><tbody>${rows||'<tr><td colspan="4">Brak wpisów</td></tr>'}</tbody></table>`}
+ gbDailyOn()&&v.time&&['start','end'].includes(v.kind)?`<span>Godzina</span>: ${gbOtherEscape(v.time)}`:'',
+ gbKmOn()&&valid(v.reading)?`<span>Licznik</span>: ${gbOtherEscape(v.reading)} km`:'',
+ gbKmOn()&&p[d]?`<span>Przebieg</span>: ${p[d].km.toLocaleString('pl-PL',{maximumFractionDigits:3})} km`:''
+].filter(Boolean).join(' | '));if(gbHourlyMinutes(v)>0){detail+=(detail?' | ':'')+'<span>Praca godzinowa</span>: '+gbOtherEscape(v.hourlyFrom)+' – '+gbOtherEscape(v.hourlyTo)+' ('+Math.floor(gbHourlyMinutes(v)/60)+' h '+String(gbHourlyMinutes(v)%60).padStart(2,'0')+' min)'}rows+=`<tr><td>${d}.${String(month+1).padStart(2,"0")}.${year}</td><td>${labels[v.kind]}</td><td data-gb-report-detail>${detail}</td><td>${fmt(earning(d,p))} zł</td></tr>`}$('report').innerHTML=`<h3>Zestawienie miesięczne — ${gbSystemsLabel()}</h3><table><thead><tr><th>Data</th><th>Oznaczenie</th><th>Szczegóły</th><th>Kwota</th></tr></thead><tbody>${rows||'<tr><td colspan="4">Brak wpisów</td></tr>'}</tbody></table>`}
 function gbChangeMonth(delta){persist();let date=new Date(year,month+delta,1);year=date.getFullYear();month=date.getMonth();try{localStorage.setItem(gbMonthMemoryKey,`${year}-${String(month+1).padStart(2,'0')}`)}catch(e){};daysInMonth=new Date(year,month+1,0).getDate();storageKey=storageKeyFor(year,month);const old=state;state={days:{},system:old.system,rate:old.rate,vacationRate:old.vacationRate,kmRate:old.kmRate,kmVacationRate:old.kmVacationRate,mode:old.mode,hourlyEnabled:old.hourlyEnabled,hourlyRate:old.hourlyRate,hourlyVacationRate:old.hourlyVacationRate};try{const saved=JSON.parse(localStorage.getItem(storageKey)||'null');if(saved&&typeof saved==='object')state={...state,...saved,days:saved.days||{}}}catch(e){}selected=null;$('editor').hidden=true;settingsPage='closed';renderSettings();render()}
 
 // GB_SYNC_RECZNA_DATA_V1
@@ -1224,7 +1224,7 @@ window.gbSetCalendarDisplayDate = function(iso) {
 };
 $('gbPrevMonth').onclick=()=>gbChangeMonth(-1);$('gbNextMonth').onclick=()=>gbChangeMonth(1);
 $('pdf').onclick=()=>{if(window.GBAndroid&&typeof window.GBAndroid.savePdf==='function'){window.GBAndroid.savePdf()}else{window.print()}};render();
-</script><script>(()=>{'use strict';
+</script><script src="gb-i18n-fr.js"></script><script>(()=>{'use strict';
 const palette=[['Biały','#ffffff'],['Kremowy','#fffaf0'],['Jasnoszary','#edf0f4'],['Grafitowy','#aeb8c5'],['Błękitny','#dceeff'],['Niebieski','#b7d7ff'],['Granatowy','#91add8'],['Turkusowy','#c0f1ee'],['Miętowy','#d5f6e6'],['Zielony','#c0e8bd'],['Limonkowy','#e6f5b4'],['Żółty','#fff1a6'],['Złoty','#f6d88b'],['Pomarańczowy','#ffd2a1'],['Brzoskwiniowy','#ffe2d2'],['Czerwony','#ffbfc2'],['Różowy','#f9d3e6'],['Lawendowy','#e5d7fa'],['Fioletowy','#d4c0f4'],['Piaskowy','#e9d9bf']];
 const defaults={clockMode:'auto',manualDate:'2026-10-18',manualTime:'15:43',showTime:true,showDate:true,bg:'#ffffff',theme:'light',lang:'pl'};
 let cfg={...defaults};try{const s=JSON.parse(localStorage.getItem('gb-rozliczenia-wyglad-v2')||'null');if(s&&typeof s==='object')cfg={...cfg,...s}}catch(e){}
@@ -1241,10 +1241,36 @@ const translations={'Uprawnienia':['Permissions','Berechtigungen'],
 'Wpisz poprawny stan licznika.':['Enter a valid odometer reading.','Gültigen Kilometerstand eingeben.'],'Wpisz poprawną godzinę HH:MM.':['Enter a valid HH:MM time.','Gültige Uhrzeit HH:MM eingeben.'],'Wpisz poprawną kwotę urlopu.':['Enter a valid leave amount.','Gültigen Urlaubsbetrag eingeben.'],'Wpisz poprawną stawkę.':['Enter a valid rate.','Gültigen Satz eingeben.'],
 'Zestawienie miesięczne':['Monthly statement','Monatsübersicht'],'Data':['Date','Datum'],'Oznaczenie':['Status','Kennzeichnung'],'Szczegóły':['Details','Details'],'Kwota':['Amount','Betrag'],'Brak wpisów':['No entries','Keine Einträge'],'W trasie / pracuję':['On the road / working','Unterwegs / Arbeit']};
 const reverse=new Map();for(const [pl,arr] of Object.entries(translations)){reverse.set(pl,pl);arr.forEach(x=>reverse.set(x,translations[x]===undefined?pl:x))}
-function tr(v){const pl=reverse.get(v)||v;const entry=translations[pl];return !entry||cfg.lang==='pl'?pl:entry[cfg.lang==='en'?0:1]}
+
+// GB_I18N_CORE_V1
+const gbDictionaries={en:{},de:{}};
+for(const [key,arr] of Object.entries(translations)){
+ gbDictionaries.en[key]=arr[0];
+ gbDictionaries.de[key]=arr[1];
+}
+// GB_I18N_FR_V1
+gbDictionaries.fr=window.gbI18nFR;
+for(const [k,v] of Object.entries(gbDictionaries.fr)){
+ if(!reverse.has(k))reverse.set(k,k);
+ if(!reverse.has(v))reverse.set(v,k);
+}
+function tr(v){
+ const pl=reverse.get(v)||v;
+ return gbDictionaries[cfg.lang]?.[pl]??pl;
+}
+window.gbI18n=Object.freeze({
+ get language(){return cfg.lang},
+ t:tr,
+ source:v=>reverse.get(v)||v,
+ dictionaries:gbDictionaries
+});
+
 const settings=$('gbAppSettings');
 const VERSION=(window.GBAppBuild?.getVersionName?.()||'2.7.4');try{const k="gbConsentConfirmedForBuild",api=window.GBAppBuild;const n=api&&typeof api.getBuildCode==="function"?api.getBuildCode():"";const id=n?"apk-"+n:"web-"+VERSION;if(localStorage.getItem(k)!==id){localStorage.setItem("gbGPS","false");localStorage.setItem("gbInternet","false");localStorage.setItem(k,id)}}catch(e){};let settingsPage='menu';
 const ui={pl:{clock:'Data i godzina',colors:'Kolory kalendarza',theme:'Wygląd aplikacji',language:'Język',permissions:'Uprawnienia',version:'Wersja aplikacji',back:'← Wróć',close:'Zamknij ustawienia',title:'Ustawienia aplikacji',info:'Wersja internetowa · GB Kalendarz rozliczeń'},en:{clock:'Date and time',colors:'Calendar colours',theme:'App appearance',language:'Language',permissions:'Permissions',version:'App version',back:'← Back',close:'Close settings',title:'App settings',info:'Web version · GB Billing calendar'},de:{clock:'Datum und Uhrzeit',colors:'Kalenderfarben',theme:'App-Design',language:'Sprache',permissions:'Berechtigungen',version:'App-Version',back:'← Zurück',close:'Einstellungen schließen',title:'App-Einstellungen',info:'Webversion · GB Abrechnungskalender'}};
+ui.fr=Object.fromEntries(
+ Object.entries(ui.pl).map(([k,v])=>[k,gbDictionaries.fr[v]||v])
+);
 const gbPermissions = {
   get gps() { return localStorage.getItem('gbGPS') === 'true'; },
   set gps(v) { localStorage.setItem('gbGPS', String(v)); },
@@ -1259,12 +1285,13 @@ function gbUpdateGpsIndicator(){
   const active=gbPermissions.gps &&
     document.getElementById('gbTrafficFlag')?.textContent?.trim() !== '🌐';
   const stateLabel=document.getElementById('gbGpsStateLabel');
-  if(stateLabel) stateLabel.textContent=active?'Aktywny (GPS)':'Nieaktywny (GPS)';
+  if(stateLabel){const src=active?'Aktywny (GPS)':'Nieaktywny (GPS)'; const value=window.gbAutoUi?.text(src)||src; if(stateLabel.textContent!==value)stateLabel.textContent=value;}
   if(head) head.setAttribute('fill',active?'#07853c':'#ef4444');
   if(shine) shine.setAttribute('fill',active?'#4fc878':'#ff8a7d');
   
 }
 setInterval(gbUpdateGpsIndicator,1000);
+window.addEventListener("gb-i18n-rendered",gbUpdateGpsIndicator);
 function settingsUI(){const T=x=>tr(x),u=ui[cfg.lang]||ui.pl;
 const items=[['clock','clock'],['colors','palette'],['theme','sun'],['language','globe'],['permissions','lock'],['version','info']];
 let body='';
@@ -1300,7 +1327,7 @@ style="display:block;font-size:12px;margin:4px 0"></small>
 if(settingsPage==='clock')body=`<h4>${u.clock}</h4><label><input type="radio" name="gbClockMode" value="auto" ${cfg.clockMode==='auto'?'checked':''}> ${T('Automatycznie')}</label><label><input type="radio" name="gbClockMode" value="manual" ${cfg.clockMode==='manual'?'checked':''}> ${T('Ręcznie')}</label><div id="gbManual" ${cfg.clockMode==='auto'?'hidden':''}><label>${T('Data')}<input type="date" id="gbManualDate" value="${cfg.manualDate}"></label><label>${T('Godzina i data')}<input type="time" id="gbManualTime" value="${cfg.manualTime}"></label></div><label><input type="checkbox" id="gbShowTime" ${cfg.showTime?'checked':''}> ${T('Pokazuj godzinę')}</label><label><input type="checkbox" id="gbShowDate" ${cfg.showDate?'checked':''}> ${T('Pokazuj datę')}</label>`;
 if(settingsPage==='colors')body=`<h4>${u.colors}</h4><div class="gb-palette">${palette.map(([name,color])=>`<button type="button" class="gb-color ${cfg.bg===color?'active':''}" data-color="${color}" style="background:${color}" title="${name}" aria-label="${name}"></button>`).join('')}</div>`;
 if(settingsPage==='theme')body=`<h4>${u.theme}</h4><label><input type="radio" name="gbTheme" value="light" ${cfg.theme==='light'?'checked':''}> ${T('Jasny')}</label><label><input type="radio" name="gbTheme" value="dark" ${cfg.theme==='dark'?'checked':''}> ${T('Ciemny')}</label>`;
-if(settingsPage==='language')body=`<h4>${u.language}</h4><select id="gbLanguage"><option value="pl" ${cfg.lang==='pl'?'selected':''}>Polski</option><option value="en" ${cfg.lang==='en'?'selected':''}>English</option><option value="de" ${cfg.lang==='de'?'selected':''}>Deutsch</option></select>`;
+if(settingsPage==='language')body=`<h4>${u.language}</h4><div style="display:flex;align-items:center;gap:8px"><select style="flex:1;min-width:0;width:0" id="gbLanguage"><option value="pl" ${cfg.lang==='pl'?'selected':''}>Polski</option><option value="en" ${cfg.lang==='en'?'selected':''}>English</option><option value="de" ${cfg.lang==='de'?'selected':''}>Deutsch</option><option value="fr" ${cfg.lang==='fr'?'selected':''}>Français</option><option value="es" ${cfg.lang==='es'?'selected':''}>Español</option><option value="it" ${cfg.lang==='it'?'selected':''}>Italiano</option><option value="pt" ${cfg.lang==='pt'?'selected':''}>Português</option><option value="nl" ${cfg.lang==='nl'?'selected':''}>Nederlands</option><option value="cs" ${cfg.lang==='cs'?'selected':''}>Čeština</option><option value="sk" ${cfg.lang==='sk'?'selected':''}>Slovenčina</option><option value="ro" ${cfg.lang==='ro'?'selected':''}>Română</option><option value="hu" ${cfg.lang==='hu'?'selected':''}>Magyar</option><option value="uk" ${cfg.lang==='uk'?'selected':''}>Українська</option><option value="lt" ${cfg.lang==='lt'?'selected':''}>Lietuvių</option><option value="bg" ${cfg.lang==='bg'?'selected':''}>Български</option><option value="ru" ${cfg.lang==='ru'?'selected':''}>Русский</option></select><button type="button" id="gbLanguageDownload" title="Pobierz język" aria-label="Pobierz język" style="flex:0 0 auto;width:auto;height:auto;align-self:stretch;aspect-ratio:1/1;padding:0;border-radius:10px;background:#205b87;color:white;display:grid;place-items:center"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button></div><progress id="gbLanguageProgress" hidden style="width:100%;height:8px"></progress><small id="gbLanguageStatus" style="display:block;text-align:center"></small>`;
 if(settingsPage==='version')body=`<h4>${u.version}</h4><div class="gb-version">GB — ${u.info}<br><strong>v${VERSION}</strong></div>`;
 settings.innerHTML=`<h3>${u.title}</h3>${body}<button type="button" class="gb-close" id="gbClose">${settingsPage==='menu'?u.close:u.back}</button>`;
 if(settingsPage==='permissions'){
@@ -1392,13 +1419,9 @@ settings.addEventListener('click',async function(e){
 $('gbGear').onclick=()=>{settings.hidden=!settings.hidden;if(!settings.hidden){settingsPage='menu';settingsUI()}};
 function clock(){let d=cfg.clockMode==='auto'?new Date():new Date(cfg.manualDate+'T'+cfg.manualTime+':00');if(Number.isNaN(d.getTime()))d=new Date();$('gbTime').textContent=cfg.showTime?d.toLocaleTimeString('pl-PL',{hour:'2-digit',minute:'2-digit'}):'';$('gbDate').textContent=cfg.showDate?d.toLocaleDateString('pl-PL'):'';$('gbClock').hidden=!cfg.showTime&&!cfg.showDate}
 const monthForms=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
-function translateNode(node){if(node.nodeType===3){const parent=node.parentElement;if(!parent||parent.closest('script,style,svg,option,.gb-options,.gb-header'))return;const raw=node.nodeValue,trimmed=raw.trim();if(!trimmed)return;
-let original=node.__gbOriginal;if(original===undefined){original=reverse.get(trimmed)||trimmed;node.__gbOriginal=original}
-let output=tr(original);const m=original.match(/^(\d+) (stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia)$/);if(m&&cfg.lang!=='pl'){const names=cfg.lang==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];output=m[1]+' '+names[monthForms.indexOf(m[2])]}
-if(output!==trimmed)node.nodeValue=raw.replace(trimmed,output);return}
-if(node.nodeType===1&&!node.matches('script,style,svg,.gb-options,.gb-header'))Array.from(node.childNodes).forEach(translateNode)}
-let pending=false;const app=document.querySelector('.app');const observer=new MutationObserver(()=>{if(pending)return;pending=true;queueMicrotask(()=>{pending=false;observer.disconnect();translateNode(app);observer.observe(app,{subtree:true,childList:true,characterData:true})})});
-function apply(){document.documentElement.style.setProperty('--gb-calendar-bg',cfg.bg);document.body.classList.toggle('gb-theme-dark',cfg.theme==='dark');$('gbSubTitle').textContent=tr('Kalendarz rozliczeń');$('gbSettingsLabel').textContent=tr('Ustawienia');document.documentElement.lang=cfg.lang;clock();observer.disconnect();translateNode(app);const h=app.querySelector('h1');if(h)h.textContent=tr('Gigabajt — Kalendarz rozliczeń');const btn=$('settingsButton');if(btn){const arrow=btn.querySelector('span');btn.textContent='⚙ '+tr('Ustawienia rozliczenia')+' ';if(arrow)btn.appendChild(arrow)}observer.observe(app,{subtree:true,childList:true,characterData:true})}
+function translateNode(node){ /* GB_I18N_UNIVERSAL_V2: rendered by gb-auto-ui.js */ }
+const app=document.querySelector('.app');
+function apply(){document.documentElement.style.setProperty('--gb-calendar-bg',cfg.bg);document.body.classList.toggle('gb-theme-dark',cfg.theme==='dark');$('gbSubTitle').textContent=tr('Kalendarz rozliczeń');$('gbSettingsLabel').textContent=tr('Ustawienia');document.documentElement.lang=cfg.lang;clock();const h=app.querySelector('h1');if(h)h.textContent=tr('Gigabajt — Kalendarz rozliczeń');const btn=$('settingsButton');if(btn){const arrow=btn.querySelector('span');btn.textContent='⚙ '+tr('Ustawienia rozliczenia')+' ';if(arrow)btn.appendChild(arrow)}window.gbAutoUi?.scan()}
 apply();
 if(cfg.clockMode==='manual')
   window.gbSetCalendarDisplayDate?.(cfg.manualDate);
@@ -1493,8 +1516,8 @@ setInterval(clock,1000);
 
     banner.classList.remove('gb-ban-blue', 'gb-ban-red', 'gb-ban-green', 'gb-ban-yellow', 'gb-ban-unknown');
     banner.classList.add('gb-ban-' + state);
-    $('gbTrafficStatus').textContent = state === 'green' ? 'Sprawdź zakazy' : message;
-    $('gbTrafficDetails').textContent = details || '';
+    if(window.gbAutoUi)window.gbAutoUi.write($('gbTrafficStatus'),state === 'green' ? 'Sprawdź zakazy' : message);else $('gbTrafficStatus').textContent = state === 'green' ? 'Sprawdź zakazy' : message;
+    if(window.gbAutoUi)window.gbAutoUi.write($('gbTrafficDetails'),details||'','auto');else $('gbTrafficDetails').textContent=details||'';
   }
   function setCountry(code, fallback) {
     detected = code || null;
@@ -1506,7 +1529,7 @@ setInterval(clock,1000);
     }
     const entry = countries[code];
     $('gbTrafficFlag').textContent = entry ? entry[0] : '🌐';
-    $('gbTrafficCountry').textContent = entry ? entry[1] : (fallback || 'Nieustalony');
+    if(window.gbAutoUi)window.gbAutoUi.write($('gbTrafficCountry'),entry ? entry[1] : (fallback || 'Nieustalony'));else $('gbTrafficCountry').textContent=entry ? entry[1] : (fallback || 'Nieustalony');
   }
   function permissions() {
     try {
@@ -1556,8 +1579,8 @@ overlay.setAttribute('data-gb-zakazy-okno','1');
     const current=document.createElement('p');current.textContent='📍 GPS: '+$('gbTrafficCountry').textContent;sheet.append(current);
     const list=document.createElement('div');
     Object.entries(countries).forEach(([code,entry])=>{
-      const row=document.createElement('div');row.style.cssText='padding:11px 3px;border-top:1px solid #e0e5eb';
-      const strong=document.createElement('strong');strong.textContent=entry[0]+' '+entry[1]+(code===detected?' • aktualny kraj':'');
+      const row=document.createElement('div');row.dataset.gbCountryCode=code;row.style.cssText='padding:11px 3px;border-top:1px solid #e0e5eb';
+      const strong=document.createElement('strong');strong.dataset.gbCountryCode=code;strong.textContent=entry[0]+' '+entry[1]+(code===detected?' • aktualny kraj':'');
       // GB_REFRESH_BUTTON_V2719
 
       // GB_REFRESH_SVG_V2720
@@ -1758,7 +1781,7 @@ overlay.setAttribute('data-gb-zakazy-okno','1');
         }
         const info=document.createElement('div');
         info.style.cssText='font-size:13px;font-weight:600;color:#64748b;margin-top:4px';
-        info.textContent=wynik.opis || 'Dane o zakazach niesprawdzone';
+        info.dataset.gbI18nDynamic='pl';info.textContent=wynik.opis || 'Dane o zakazach niesprawdzone';
         info.style.color=status==='red'?'#c62828':status==='yellow'?'#a16207':'#64748b';
         const details=document.createElement('div');
         const zegar=document.createElement('span');
@@ -1903,7 +1926,7 @@ row.onclick=()=>{
  x=document.createElement('div');
  x.className='gbCountryDetails';
  x.style.cssText='padding:12px;background:#f3f6fa;border-radius:9px;font-size:13px';
- x.textContent=(d.opis||'Brak danych')+' | '+(d.szczegoly||'Brak szczegółów')+' | Najbliższy zakaz: '+(d.nastepny||'Niepotwierdzony');
+ const description=document.createElement('span');description.dataset.gbI18nDynamic='auto';description.textContent=(d.opis||'Brak danych')+' | '+(d.szczegoly||'Brak szczegółów')+' | Najbliższy zakaz: '+(d.nastepny||'Niepotwierdzony');x.appendChild(description);
  
 const online = window.gbZakazyOnline?.pobierz();
 const bans = [
@@ -1939,10 +1962,11 @@ if (!weekly.length) {
     const item = document.createElement('div');
     item.style.cssText = 'padding:7px 0;border-top:1px solid #dce3eb';
     const day = new Date(b.date + 'T12:00:00');
-    const weekday = day.toLocaleDateString('pl-PL',{weekday:'long'});
+    const weekday = day.toLocaleDateString(window.gbI18n?.language||'pl',{weekday:'long'});
     item.textContent = weekday + ' · ' + b.date + ' · ' +
       (b.time_from || '?') + '–' + (b.time_until || '?') +
-      (b.restriction_details ? ' · ' + b.restriction_details : '');
+      '';
+    if(b.restriction_details){item.append(' · ');const detail=document.createElement('span');detail.dataset.gbI18nDynamic='auto';detail.title=b.restriction_details;detail.textContent=b.restriction_details;item.appendChild(detail);}
     x.appendChild(item);
   });
 }
@@ -2513,12 +2537,12 @@ const cakeSvg='<svg class="gb-outline-cake" viewBox="0 0 24 24"><path d="M5 11h1
 
  function panel(){
    const save=Array.from(document.querySelectorAll('button'))
-     .find(b=>b.textContent.trim()==='Zatwierdź dzień');
+     .find(b=>b.id==='saveDay');
    const c=context();
    if(!save||!c)return;save.classList.add('gb-confirm-press-v2713');
    let p=document.getElementById(ID);
    const action=[...document.querySelectorAll('button')]
-       .find(b=>b.textContent.trim()==='Usuń dane dnia') || save;
+       .find(b=>b.id==='removeDay') || save;
    if(p&&p.dataset.date===c.date&&
       p.previousElementSibling===action)return;
    if(p)p.remove();
@@ -2579,7 +2603,7 @@ function birthdayInHeader(){
  const title=[...document.querySelectorAll(
    'h1,h2,h3,h4,.modal-title,.day-title'
  )].find(h=>h.textContent.trim().toLowerCase()
-   .startsWith(dateText.toLowerCase()));
+   .startsWith(dateText.toLowerCase()) || h===document.querySelector('#editor .head h3'));
  if(!title)return;
 
  const saved=read(c.birthday).trim();
@@ -2595,7 +2619,7 @@ function birthdayInHeader(){
 
  if(!label){
    label=document.createElement('span');
-   label.className='gb-birthday-header-v2713';
+   label.className='gb-birthday-header-v2713';label.dataset.gbI18nSkip='1';
    title.appendChild(label);
  }
  if(label.textContent!==value)label.textContent=value;
@@ -2669,7 +2693,7 @@ button.gb-delete-burgundy:active {
 (()=>{
  const paint=()=>{
   document.querySelectorAll('button').forEach(b=>{
-   if(b.textContent.trim()==='Usuń dane dnia')
+   if(b.id==='removeDay')
     b.classList.add('gb-delete-burgundy');
   });
  };
@@ -2885,7 +2909,7 @@ body.gb-theme-dark {
 
   button.addEventListener('click', function(){
     var element = document.getElementById('month');
-    var label = element ? element.textContent.trim() : '';
+    var label = element ? (window.gbAutoUi?.original(element)||element.textContent).trim() : '';
     var text = label.toLocaleLowerCase('pl-PL');
     document.getElementById('gbPdfTitle').textContent =
       text ? 'Rozliczenie za ' + text : 'Rozliczenie miesięczne';
@@ -2909,6 +2933,7 @@ body.gb-theme-dark {
       }
     }
     document.getElementById('gbPdfPeriod').textContent = period;
+    window.gbAutoUi?.scanNow();
     document.body.classList.add('gb-pdf-exporting');
     void document.body.offsetHeight;
   }, true);
@@ -2921,7 +2946,7 @@ body.gb-theme-dark {
 (function(){
   function workSelected(editor){
     const radio = editor.querySelector('input[name="kind"]:checked');
-    return !!radio && /Inne\s+czynno/i.test(radio.closest('label')?.textContent || '');
+    return !!radio && radio.value==='other';
   }
   function normalize(value){
     const v = value.trim();
@@ -3221,7 +3246,7 @@ function render(){
   const demoFlag=previewFlags[example]||'🇵🇱';
   if(!panel.hidden){
     flag.textContent=demoFlag;
-    name.textContent=example;
+    if(window.gbAutoUi)window.gbAutoUi.write(name,example);else name.textContent=example;
     apply(cur);
   }
   f.textContent=demoFlag;
@@ -3245,7 +3270,7 @@ function change(fn){
 }
 function close(){
   flag.textContent=gbFnRealFlag;
-  name.textContent=gbFnRealCountry;
+  if(window.gbAutoUi)window.gbAutoUi.write(name,gbFnRealCountry);else name.textContent=gbFnRealCountry;
   apply(saved);
   panel.hidden=true;
   panel.style.display='none';
@@ -3255,7 +3280,7 @@ function close(){
 }
 function open(){
   gbFnRealFlag=flag.textContent;
-  gbFnRealCountry=name.textContent;
+  gbFnRealCountry=window.gbAutoUi?.original(name)||name.textContent;
   saved=read();cur={...saved};selected='both';
   panel.querySelector('#gbFnPreviewCountry').value='Polska';
   previousHidden=settings.hidden;previousDisplay=settings.style.display;
@@ -3275,7 +3300,7 @@ function install(){
   const walker=document.createTreeWalker(settings,NodeFilter.SHOW_TEXT);
   let node,anchor=null;
   while((node=walker.nextNode())){
-    if((node.nodeValue||'').trim()==='Wygląd aplikacji'){
+    if(node.parentElement.closest('[data-section=theme]') && !node.parentElement.classList.contains('gb-menu-icon') && !node.parentElement.classList.contains('gb-menu-arrow')){
       anchor=node.parentElement.closest('button,a,[role="button"],[onclick]');
       break;
     }
@@ -3296,8 +3321,8 @@ function install(){
   let found=false,hasIcon=false;
   const textWalker=document.createTreeWalker(item,NodeFilter.SHOW_TEXT);
   while((node=textWalker.nextNode())){
-    if(node.nodeValue.includes('Wygląd aplikacji')){
-      node.nodeValue=node.nodeValue.replace('Wygląd aplikacji','Flaga i nazwa');found=true;
+    if(node.parentElement.tagName==='SPAN' && !node.parentElement.classList.contains('gb-menu-icon') && !node.parentElement.classList.contains('gb-menu-arrow') && !found){
+      node.nodeValue='Flaga i nazwa';found=true;
     }else if(/[\p{Extended_Pictographic}]/u.test(node.nodeValue)){
       node.nodeValue=hasIcon?'':'🇪🇺';hasIcon=true;
     }
@@ -3321,11 +3346,11 @@ function install(){
     <h2>🇪🇺 Flaga i nazwa</h2>
     <label class="gbfn-label" for="gbFnPreviewCountry">Podgląd – wybierz państwo</label>
     <select id="gbFnPreviewCountry" class="gbfn-select">
-      <option>Polska</option><option>Francja</option><option>Portugalia</option><option>Wielka Brytania</option>
-      <option>Niemcy</option><option>Czechy</option><option>Austria</option><option>Szwajcaria</option>
-      <option>Włochy</option><option>Hiszpania</option><option>Holandia</option><option>Belgia</option>
-      <option>Luksemburg</option><option>Słowacja</option><option>Słowenia</option><option>Węgry</option>
-      <option>Chorwacja</option><option>Dania</option><option>Szwecja</option><option>Norwegia</option>
+      <option value="Polska">Polska</option><option value="Francja">Francja</option><option value="Portugalia">Portugalia</option><option value="Wielka Brytania">Wielka Brytania</option>
+      <option value="Niemcy">Niemcy</option><option value="Czechy">Czechy</option><option value="Austria">Austria</option><option value="Szwajcaria">Szwajcaria</option>
+      <option value="Włochy">Włochy</option><option value="Hiszpania">Hiszpania</option><option value="Holandia">Holandia</option><option value="Belgia">Belgia</option>
+      <option value="Luksemburg">Luksemburg</option><option value="Słowacja">Słowacja</option><option value="Słowenia">Słowenia</option><option value="Węgry">Węgry</option>
+      <option value="Chorwacja">Chorwacja</option><option value="Dania">Dania</option><option value="Szwecja">Szwecja</option><option value="Norwegia">Norwegia</option>
     </select>
     <div class="gbfn-hint">Tylko przykład wyglądu. Kraj GPS pozostaje bez zmian.</div>
     <div class="gbfn-preview"><span class="gbfn-preview-flag">🇵🇱</span><span class="gbfn-preview-name">Polska</span><span class="gbfn-preview-arrow">›</span></div>
@@ -3386,7 +3411,7 @@ function watchMenu(){
       const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
       let n,anchor=null;
       while((n=walker.nextNode())){
-        if((n.nodeValue||'').trim()==='Wygląd aplikacji'){
+        if(n.parentElement.closest('[data-section=theme]')){
           anchor=n.parentElement.closest('button,a,[role="button"],[onclick]');break;
         }
       }
@@ -3673,7 +3698,7 @@ function simplify(){
     else btn.classList.add('gbfn-v322-hide');
   }
   for(const e of panel.querySelectorAll('label,h2,h3,h4,div,p')){
-    if(e.children.length===0&&e.textContent.trim()==='Co przesuwać?')
+    if(e.children.length===0&&(window.gbAutoUi?.original(e)||e.textContent).trim()==='Co przesuwać?')
       e.classList.add('gbfn-v322-hide');
   }
 }
@@ -3764,14 +3789,13 @@ new MutationObserver(apply).observe(document.documentElement,{childList:true,sub
     )].filter(el =>
       el.childElementCount === 0 &&
       /Brak dodatkowego zakazu\s*[·•]\s*LOKAL/i
-        .test(el.textContent || '')
+        .test(window.gbAutoUi?.original(el) || el.textContent || '')
     );
 
     for (const desc of descriptions) {
       let row = desc.parentElement;
       while (row && !(
-        row.textContent.includes('Hiszpania') &&
-        !row.textContent.includes('Portugalia')
+        row.dataset.gbCountryCode==='ES'
       )) row = row.parentElement;
 
       if (!row) continue;
@@ -3780,7 +3804,7 @@ new MutationObserver(apply).observe(document.documentElement,{childList:true,sub
         'span, div, small'
       )].find(el =>
         el.childElementCount === 0 &&
-        el.textContent.trim() === 'LOKAL' &&
+        (window.gbAutoUi?.original(el)||el.textContent).trim() === 'LOKAL' &&
         !row.contains(el)
       );
 
@@ -3841,4 +3865,9 @@ new MutationObserver(apply).observe(document.documentElement,{childList:true,sub
 
 </script>
 <script src="gb-lu-kierunki.js"></script>
+
+<script src="gb-ui-catalog.js"></script>
+<script src="gb-auto-i18n.js"></script>
+<script src="gb-language-download.js"></script>
+<script src="gb-auto-ui.js"></script>
 </body></html>

@@ -49,14 +49,14 @@
     list.replaceChildren();
     arr.forEach(s => {
       const p = document.createElement("p");
-      p.textContent = "✓ " + s;
+      p.dataset.gbI18nDynamic="pl";p.textContent = "✓ " + s;
       list.appendChild(p);
     });
     position();
   }
 
   function isUpdate(el) {
-    return (el?.textContent || "")
+    return el?.classList.contains("gb-up-btn") || (window.gbAutoUi?.original(el)||el?.textContent || "")
       .replace(/[^a-z]/gi,"").toLowerCase() === "aktualizuj";
   }
 

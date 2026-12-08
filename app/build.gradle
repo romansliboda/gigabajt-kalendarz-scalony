@@ -6,14 +6,16 @@ android {
         applicationId 'pl.gigabajt.kalendarz'
         minSdk 26
         targetSdk 35
-        versionCode 85
-        versionName "4.0.9"
+        versionCode 86
+        versionName "4.1.0"
     }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }
 
 dependencies {
+    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')
+    implementation 'com.google.mlkit:translate:17.0.3'
     implementation 'androidx.core:core:1.13.1'
     implementation 'androidx.webkit:webkit:1.12.1'
 }

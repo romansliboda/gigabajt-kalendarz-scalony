@@ -195,7 +195,7 @@ private static void gbInstallSession(
             }
             activity.runOnUiThread(() ->
                 android.widget.Toast.makeText(
-                    activity,"Blad instalacji: "+e.getMessage(),
+                    activity,GBTranslator.localized(activity,"Błąd instalacji: ","Installation error: ","Installationsfehler: ","Erreur d’installation : ")+e.getMessage(),
                     android.widget.Toast.LENGTH_LONG).show());
         }
     },"GB-Installer").start();

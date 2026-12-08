@@ -33,7 +33,7 @@ public final class GBPdfExport {
                     .build();
                 manager.print(name, adapter, attributes);
             } catch (Exception error) {
-                Toast.makeText(activity, "Nie udało się otworzyć zapisu PDF", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, GBTranslator.localized(activity,"Nie udało się otworzyć zapisu PDF","Could not open PDF export","PDF-Export konnte nicht geöffnet werden","Impossible d’ouvrir l’export PDF"), Toast.LENGTH_LONG).show();
             }
         });
     }

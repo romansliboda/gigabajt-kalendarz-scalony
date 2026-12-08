@@ -41,7 +41,7 @@
     if (!isDecember()) return false;
     if (TEST) return true;
     const year=String(currentYear());
-    const monthWord=/grudzie[nń]|december/i;
+    const monthWord=/grudzie[nń]|december|dezember|décembre/i;
     const labelled=document.querySelectorAll(
       'h1,h2,h3,h4,header,[id*=month],[id*=Month],[id*=mies],'+
       '[class*=month],[class*=Month],[class*=mies],[class*=calendar-title],[class*=calendar-header]');

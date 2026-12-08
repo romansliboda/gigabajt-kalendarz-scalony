@@ -24,7 +24,7 @@
   function button() {
     if (activeButton && activeButton.isConnected) return activeButton;
     activeButton = Array.from(document.querySelectorAll('button'))
-      .find(b => /aktualizuj/i.test(b.textContent || '') || b.hasAttribute('data-gb-native-label')) || null;
+      .find(b => b.classList.contains('gb-up-btn') || /aktualizuj/i.test(window.gbAutoUi?.original(b)||b.textContent||'') || b.hasAttribute('data-gb-native-label')) || null;
     return activeButton;
   }
   function clear(b) {

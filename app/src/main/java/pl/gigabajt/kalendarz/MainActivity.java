@@ -48,6 +48,7 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
+        GBTranslator.attach(web);
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface
             public String pobierz() {
