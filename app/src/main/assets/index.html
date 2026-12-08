@@ -3017,35 +3017,39 @@ body.gb-theme-dark {
 (function(){
 "use strict";
 
-// Tylko wloskie niedziele XI-XII 2026.
-// Pozostale kraje i daty bez zmian.
-
-function italyNow(now){
+// GB_AT_IT_HOLIDAY_1208_V1
+function nationalNow(country,now){
  const d=new Date(now);
  const parts=new Intl.DateTimeFormat("en-GB",{
-   timeZone:"Europe/Rome",
-   weekday:"short",
-   year:"numeric",
-   month:"2-digit",
-   hour:"2-digit",
-   minute:"2-digit",
-   second:"2-digit",
-   hourCycle:"h23"
+   timeZone:country==="AT"?"Europe/Vienna":"Europe/Rome",
+   weekday:"short",year:"numeric",
+   month:"2-digit",day:"2-digit",
+   hour:"2-digit",minute:"2-digit",
+   second:"2-digit",hourCycle:"h23"
  }).formatToParts(d);
 
  const get=k=>(parts.find(x=>x.type===k)||{}).value;
  const h=Number(get("hour"));
  const m=Number(get("minute"));
- const s=Number(get("second"));
+ const sec=Number(get("second"));
+ const dec8=get("month")==="12" && get("day")==="08";
+ let start,reason;
 
- if(get("year")!=="2026" ||
-    !["11","12"].includes(get("month")) ||
-    get("weekday")!=="Sun" ||
-    h<9 || h>=22) return null;
+ if(country==="AT" && dec8){
+   start=0;
+   reason="Austria - swieto 00:00-22:00";
+ }else if(country==="IT" &&
+   get("year")==="2026" &&
+   (dec8 || (["11","12"].includes(get("month")) &&
+   get("weekday")==="Sun"))){
+   start=9;
+   reason=dec8?"Wlochy - swieto 09:00-22:00":
+   "Wlochy - niedziela 09:00-22:00";
+ }else return null;
 
- const ms=((22-h)*3600-m*60-s)*1000-
-          d.getMilliseconds();
+ if(h<start || h>=22)return null;
 
+ const ms=((22-h)*3600-m*60-sec)*1000-d.getMilliseconds();
  if(ms<=0)return null;
 
  const minutes=Math.ceil(ms/60000);
@@ -3053,47 +3057,73 @@ function italyNow(now){
  const mm=String(minutes%60).padStart(2,"0");
 
  return {
-   status:"red",
-   active:true,
-   national:true,
-   remainingMs:ms,
-   endsAt:now+ms,
+   status:"red",active:true,national:true,
+   remainingMs:ms,endsAt:now+ms,
+   minuty:minutes,koniec:now+ms,
    licznik:hh+":"+mm,
    opis:"Zakaz jazdy - do konca "+hh+":"+mm,
-   szczegoly:"Wlochy - niedziela 09:00-22:00. Obowiazuja wyjatki."
+   szczegoly:reason+". Obowiazuja wyjatki."
  };
 }
 
+function italyNow(now){
+ return nationalNow("IT",now);
+}
+
+
+// GB_AT_MERGE_V3
 const oldStatus=window.gbStatusZakazow;
+const clock=window.gbZegarZakazow;
+const oldClock=clock?.pozostalo;
+
+function mergedAT(fixed,now){
+ if(!fixed||!oldClock)return fixed;
+ const year=new Intl.DateTimeFormat("en",{
+ timeZone:"Europe/Vienna",year:"numeric"
+ }).format(new Date(now));
+ const date=year+"-12-08";
+ const data={
+ success:true,covered_countries:["AT"],
+ current_bans:[],upcoming_bans:[{
+ country_code:"AT",date,
+ start_date:date,end_date:date,
+ time_from:"00:00",time_until:"22:00",
+ restriction_details:"Immaculate Conception"
+ }]};
+ const ms=oldClock.call(clock,"AT",data)?.remainingMs;
+ if(!Number.isFinite(ms)||ms<=fixed.remainingMs)return fixed;
+ const min=Math.ceil(ms/60000);
+ const label=String(Math.floor(min/60)).padStart(2,"0")+
+ ":"+String(min%60).padStart(2,"0");
+ return {...fixed,remainingMs:ms,
+ endsAt:now+ms,koniec:now+ms,minuty:min,
+ licznik:label,opis:"Zakaz jazdy - do końca "+label,
+ szczegoly:fixed.szczegoly+
+ " Połączono z zakazem nocnym. Obowiązują odrębne wyjątki."};
+}
 
 if(typeof oldStatus==="function"){
  window.gbStatusZakazow=function(country,...args){
-   const original=oldStatus.apply(this,[country,...args]);
-   if(String(country).toUpperCase()!=="IT")
-     return original;
-
-   const fixed=italyNow(Date.now());
-   if(!fixed)return original;
-
-   return Object.assign({},original||{},fixed);
+ const code=String(country).toUpperCase();
+ const now=Date.now();
+ let fixed=nationalNow(code,now);
+ const original=oldStatus.apply(this,[country,...args]);
+ if(code==="AT"&&fixed)fixed=mergedAT(fixed,now);
+ return fixed?{...original,...fixed}:original;
  };
 }
 
-const clock=window.gbZegarZakazow;
-
-if(clock && typeof clock.pozostalo==="function"){
- const oldClock=clock.pozostalo;
-
+if(typeof oldClock==="function"){
  clock.pozostalo=function(country,...args){
-   if(String(country).toUpperCase()==="IT"){
-     const fixed=italyNow(Date.now());
-     if(fixed)return fixed;
-   }
-   return oldClock.apply(this,[country,...args]);
+ const code=String(country).toUpperCase();
+ const now=Date.now();
+ const fixed=nationalNow(code,now);
+ if(!fixed)return oldClock.apply(this,[country,...args]);
+ return code==="AT"?mergedAT(fixed,now):fixed;
  };
 }
-
 window.gbITFixTest=italyNow;
+window.gbATITFixTest=nationalNow;
 })();
 </script>
 
